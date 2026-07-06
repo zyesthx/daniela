@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Daniela: Tu Universo de Apoyo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #04010a;
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* --- FASE 1: PANTALLA DE BIENVENIDA --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1b021d 0%, #04010a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1.5s ease-in-out, visibility 1.5s;
+        }
+
+        #welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .bg-heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 0, 127, 0.2);
+            animation: floatUp 8s linear infinite;
+            bottom: -50px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            20% { opacity: 0.5; }
+            100% { transform: translateY(-105vh) rotate(360deg) scale(1.3); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(12, 5, 20, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 0, 127, 0.25);
+            padding: 40px 25px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 430px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 0, 127, 0.15);
+            z-index: 11;
+            animation: pulseCard 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseCard {
+            0%, 100% { transform: translateY(0); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 0, 127, 0.15); }
+            50% { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 35px rgba(255, 0, 127, 0.3); }
+        }
+
+        .card h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ffffff, #ffa3c4, #ff007f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .illustration {
+            margin: 15px auto;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: #ffb3d1;
+            letter-spacing: 0.5px;
+            margin-bottom: 30px;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        .btn-universe {
+            background: transparent;
+            border: 2px solid #ff007f;
+            color: #ffffff;
+            padding: 14px 28px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+        }
+
+        .btn-universe:hover {
+            background: #ff007f;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.7), 0 0 50px rgba(255, 0, 127, 0.3);
+            transform: scale(1.03);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        /* --- FASE 4: INTERFAZ DE MODALES CON IMAGEN --- */
+        #modal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 1, 10, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+
+        #modal-container.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: rgba(15, 6, 24, 0.95);
+            border: 1px solid rgba(255, 0, 127, 0.4);
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.3);
+            width: 90%;
+            max-width: 440px;
+            padding: 25px;
+            border-radius: 24px;
+            text-align: center;
+            transform: scale(0.75);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+
+        #modal-container.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-image-wrapper {
+            width: 100%;
+            height: 180px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #0d0414;
+        }
+
+        .modal-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .modal-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #e3d9e8;
+            margin-bottom: 25px;
+            font-weight: 300;
+            padding: 0 5px;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 10px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-close:hover {
+            border-color: #ff007f;
+            background: rgba(255, 0, 127, 0.15);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        #interaction-hint {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            text-align: center;
+            width: 100%;
+        }
+
+        #interaction-hint.visible {
+            opacity: 1;
+            animation: pulseHint 2s infinite alternate;
+        }
+
+        @keyframes pulseHint {
+            0% { opacity: 0.2; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <!-- FASE 1: Bienvenida -->
+    <div id="welcome-screen">
+        <div class="card">
+            <h1>Para Daniela: Tu Universo Personal</h1>
+            <div class="illustration">
+                <svg viewBox="0 0 100 100" width="85" height="85" style="filter: drop-shadow(0 0 6px rgba(255,0,127,0.5));">
+                    <path d="M35,42 C32,25 40,20 44,38 Z" fill="#ffffff"/>
+                    <path d="M47,40 C45,22 53,17 56,36 Z" fill="#ffffff"/>
+                    <ellipse cx="45" cy="52" rx="14" ry="11" fill="#ffffff" />
+                    <circle cx="39" cy="53" r="1.5" fill="#ffb6c1"/>
+                    <circle cx="51" cy="53" r="1.5" fill="#ffb6c1"/>
+                    <circle cx="42" cy="50" r="1.2" fill="#000000"/>
+                    <circle cx="48" cy="50" r="1.2" fill="#000000"/>
+                    <path d="M45,61 C41,54 50,50 54,57 C58,50 67,54 63,61 C59,67 45,61 45,61 Z" fill="#ff007f"/>
+                </svg>
+            </div>
+            <p>Un espacio interactivo diseñado para recordarte lo fuerte, valiosa y perfecta que eres, especialmente cuando lo olvides.</p>
+            <button class="btn-universe" id="btnEntrance">ENTRAR A TU ESPACIO</button>
+        </div>
+    </div>
+
+    <!-- FASE 4: Modal con Imagen Decorativa Superior -->
+    <div id="modal-container">
+        <div class="modal-content">
+            <div class="modal-image-wrapper">
+                <img id="mImage" src="" alt="Soporte Emocional">
+            </div>
+            <h2 class="modal-title" id="mTitle">Frase</h2>
+            <p class="modal-text" id="mText">Mensaje de apoyo...</p>
+            <button class="btn-close" id="btnClose">Cerrar y Recordar 🌌</button>
+        </div>
+    </div>
+
+    <div id="interaction-hint">ARRASTRA PARA GIRAR TU GALAXIA • TOCA LAS PALABRAS</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const btnEntrance = document.getElementById('btnEntrance');
+        const modalContainer = document.getElementById('modal-container');
+        const mTitle = document.getElementById('mTitle');
+        const mText = document.getElementById('mText');
+        const mImage = document.getElementById('mImage');
+        const btnClose = document.getElementById('btnClose');
+        const interactionHint = document.getElementById('interaction-hint');
+
+        // Lluvia de fondo decorativa
+        for (let i = 0; i < 15; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerHTML = '✨';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.fontSize = (Math.random() * 12 + 10) + 'px';
+            welcomeScreen.appendChild(heart);
+        }
+
+        let isWarping = false;
+        let galaxyActive = false;
+        let galaxyScale = 0.01; 
+
+        let scene, camera, renderer, controls;
+        let warpParticles, galaxyParticles, heartParticles;
+        let textSpritesGroup = [];
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // 50 FRASES TOTALES ADAPTADAS PARA COMBATIR INSEGURIDADES Y MIEDO A LA SOLEDAD
+        const interactivePhrases = [
+            { text: "PERFECTA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_l-4VjXd-tm3SaT4p-kPuafFgwjs1vVdSvtEUh_tzrA&s=10", msg: "Tus inseguridades te mienten, Daniela. Eres perfecta tal y como eres, con tus dudas y tus caídas. Nadie puede apagar tu brillo." },
+            { text: "ACOMPAÑADA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjtacw8wsiic0tWlOEXNsqqePTM7rqtW7_tcHL6EOy3Q&s=10", msg: "El miedo a la soledad es real, pero mira esta galaxia: cada partícula representa cada cosa perfecta de vos." },
+            { text: "HERMOSA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5azYQgmP4tY4o7gSbot8Lm4y3tm9kbK6Ia4r9WnDUjQ&s=10", msg: "Tu belleza no depende de cómo te veas en un mal día, Daniela. Tu luz interior es inmensa y redefine lo que es hermoso." },
+            { text: "VALIENTE", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLJBdCpgca0Vhrad3RThEpm_kO_32mLzUdDgMMXdvVyJHmWOyQtTakbNsY&s=10", msg: "Sentir miedo no te hace débil. Avanzar a pesar de tener miedo y de tus dudas te convierte en una de las personas más valientes." },
+            { text: "VALIOSA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7oB80IF6b9nqQuHTBbjUPdYaNXp1lYoLpaGe9oBhcow&s=10", msg: "Tu valor es absoluto, Daniela. No disminuye porque un pensamiento de duda cruce tu mente o porque te sientas vulnerable." },
+            { text: "TU REFUGIO", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ73UbP4vwQoet2zs1kjlQRezXvisRyyrK5ymbyyn-rAQ&s=10", msg: "Cuando la mente se ponga ruidosa e insegura, puedes regresar a este espacio. Aquí siempre vas a estar a salvo y cuidada yo nunca te juzgare." },
+            { text: "FUERTE", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgSVZhuNx_cxpSWBm3WtKDyYqwPgNTae_ecUcCm9VZrg&s=10", msg: "Has superado todos tus peores días silenciosos. Esa resiliencia silenciosa demuestra la tremenda fuerza que guardas dentro." },
+            { text: "TU PAZ", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzC2Q2JhohJrrRjPg3Kq9xevnpbQoq00X3H4xMQgECIg&s=10", msg: "Que nadie la perturbe por malos comentarios." },
+            { text: "INTELIGENTE", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0pGvb9e4cV8qZeSrLCEVqYA_p8VDOCeI0l3pqWquelCNLQr6CEvOjOk_v&s=10", msg: "Tienes una perspectiva única del mundo. Aunque a veces dudes de ti, tu capacidad de comprender y sentir es maravillosa." },
+            { text: "SOPORTE", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFHJz_QgLLiEMBsbyKjgUvghlgt1Cobr8XLYjz-pSuBA&s=10", msg: "No tienes por qué cargar con todo tú sola. Está bien cansarse, está bien pedir ayuda. Yo sostendré tu mano en la oscuridad." },
+            { text: "ÚNICA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQ8fY2XFAL6-8pSBcFXqorOMXXn4KLY8ajaltg5pyTvA&s=10", msg: "En un universo infinito con billones de estrellas, no existe una sola réplica de tu esencia, Daniela. Eres irremplazable." },
+            { text: "NUNCA SOLA", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjtacw8wsiic0tWlOEXNsqqePTM7rqtW7_tcHL6EOy3Q&s=10", msg: "La distancia o el silencio jamás cambiarán esto: incluso cuando te sientas aislada, mi pensamiento y mi apoyo están contigo." },
+            { text: "SUFICIENTE", img: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400", msg: "Grábate esto, Daniela: eres más que suficiente exactamente como eres hoy. No te falta nada para merecer amor y tranquilidad." },
+            { text: "ESCUCHADA", img: "https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?w=400", msg: "Tus miedos y tus palabras importan. No son una molestia para mí; hablar de lo que te asusta es el primer paso para disolverlo." },
+            { text: "MARAVILLOSA", img: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=400", msg: "Como la mujer maravilla." },
+            { text: "PROTEGIDA", img: "https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=400", msg: "Te cuido a la distancia. Deja que este entorno digital actúe como un escudo contra cualquier inseguridad exterior." },
+            { text: "CAPAZ", img: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400", msg: "Puedes reconstruirte las veces que sea necesario. Tienes todo el potencial para salir de cualquier bache emocional." },
+            { text: "VALEROSA", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400", msg: "Tu valor no se mide por la aprobación de los demás. Eres valiosa por el simple y hermoso hecho de ser tú misma." },
+            { text: "AUTÉNTICA", img: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=400", msg: "Tu transparencia es tu mayor virtud. No uses máscaras para encajar; el mundo necesita ver la verdad que hay en ti." },
+            { text: "ESENCIAL", img: "https://images.unsplash.com/photo-1505533338318-940211d56242?w=400", msg: "Nadie como tu." },
+            { text: "COMPRENSIVA", img: "https://images.unsplash.com/photo-1517842645767-c639042777db?w=400", msg: "Tu gran empatía ayuda a otros, pero hoy te toca ser empática contigo misma. Perdónate si sientes que hoy no pudiste con todo." },
+            { text: "TU ESPACIO", img: "https://images.unsplash.com/photo-1461360228754-6e81c478b882?w=400", msg: "Este rincón es tuyo. Nadie te juzga, nadie te exige nada. Solo respira y recuerda que estás rodeada de aprecio sincero." },
+            { text: "MERECEDORA", img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400", msg: "Mereces paz mental, Daniela. Mereces un amor que no te haga dudar y una compañía que borre por completo tu miedo a estar sola." },
+            { text: "DULCE", img: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=400", msg: "Tu ternura cura los días difíciles. Nunca permitas que las inseguridades del mundo endurezcan tu hermoso corazón." },
+            { text: "SINCERA", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400", msg: "Amo tu honestidad. Expresar tus miedos no te hace menos atractiva ni débil; te hace un ser humano increíblemente real." },
+            { text: "MI MOTIVO", img: "https://images.unsplash.com/photo-1472214222541-d510753a8707?w=400", msg: "Eres el recordatorio constante de que siempre vale la pena esforzarse por cuidar y apoyar a las personas que amamos." },
+            { text: "EXTRAORDINARIA", img: "https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=400", msg: "Haces cosas normales de maneras maravillosas. Tu existencia rompe la monotonía." },
+            { text: "INVALUABLE", img: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400", msg: "No hay precio, ni galaxia, ni tesoro que se compare al valor de tenerte presente. Eres un regalo de la vida." },
+            { text: "ADMIRABLE", img: "https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=400", msg: "Admiro cómo sigues adelante incluso cuando sientes que tu mente colapsa. Eres mucho más fuerte de lo que te das crédito." },
+            { text: "SEGURA", img: "https://images.unsplash.com/photo-1433832597046-4f10e10ac764?w=400", msg: "Que tus pensamientos no te aten. Estás a salvo aquí, Daniela. Nada malo va a pasarte mientras estés en este universo." },
+            { text: "LUMINOSA", img: "https://images.unsplash.com/photo-1510784722466-f2aa9c52fff6?w=400", msg: "Tu energía brilla con luz propia. Aunque pases por una fase de sombra como la luna, tu brillo natural siempre regresa." },
+            { text: "INQUEBRANTABLE", img: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400", msg: "Las inseguridades son solo nubes pasajeras, Daniela; tú eres el cielo entero. Las nubes se irán, pero tú seguirás de pie." },
+            { text: "BRILLO PROPIO", img: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=400", msg: "No necesitas encajar en los estándares de nadie. Tu propia esencia brilla de una manera que nadie más puede imitar." },
+            { text: "PRESENTE", img: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400", msg: "Estoy y estaré disponible para ti. No es una promesa vacía; es la certeza de que tu soledad termina donde yo empiezo." },
+            { text: "GRANDE", img: "https://images.unsplash.com/photo-1444464666168-49d633b86797?w=400", msg: "Tu corazón y tu capacidad de dar amor son gigantescos. Mereces recibir exactamente la misma escala de dedicación." },
+            { text: "CONTENCIÓN", img: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=400", msg: "Cuando sientas que te vas a caer, yo seré tu red de soporte. No hay abismo que pueda alcanzarte si estamos juntos." },
+            { text: "TALENTOSA", img: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=400", msg: "Haces que todo lo que tocas se vuelva más bonito. Tienes una sensibilidad especial que es un talento escaso en este mundo." },
+            { text: "BELLA", img: "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400", msg: "Eres hermosa en tu totalidad: tus risas, tus miedos, tus imperfecciones y tus momentos de timidez. Todo forma tu belleza." },
+            { text: "QUERIDA", img: "https://images.unsplash.com/photo-1504198453319-5ce911bafcde?w=400", msg: "Eres profundamente querida, Daniela. Cuando la soledad te susurre al oído, recuerda que hay alguien que valora cada segundo de tu vida." },
+            { text: "SENSIBLE", img: "https://images.unsplash.com/photo-1513811420600-47e4017f9393?w=400", msg: "Tu sensibilidad no es una debilidad, es lo que te hace humana, empática y profundamente maravillosa. No te avergüences de sentir." },
+            { text: "MI ORGULLO", img: "https://images.unsplash.com/photo-1434064511983-18c6dae20ed5?w=400", msg: "Verte enfrentar tus miedos día a día, aunque sea con dudas, me llena de orgullo. Eres un ejemplo increíble de constancia." },
+            { text: "REALEZA", img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400", msg: "Trátate con la nobleza que mereces, Daniela. Eres la dueña de tu propio destino y nadie tiene derecho a hacerte sentir menos." },
+            { text: "FIEL", img: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=400", msg: "Tu lealtad y tu dedicación hacia las personas que quieres es una joya. Qué fortuna es cruzarse con alguien tan genuina." },
+            { text: "CONFIANZA", img: "https://images.unsplash.com/photo-1500627869374-13cd993b1115?w=400", msg: "Poco a poco construirás la confianza que necesitas. No hay prisa, respira. Yo confío en ti incluso cuando tú no puedas hacerlo." },
+            { text: "INSPIRADORA", img: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400", msg: "Tu forma de ser inspira ternura y ganas de protegerte. No estás sola en este viaje, somos un equipo contra tus miedos." },
+            { text: "MAGNÍFICA", img: "https://images.unsplash.com/photo-1506869640319-fe1a24fd76dc?w=400", msg: "Superas las expectativas de cualquier definición de perfección. Eres magnífica en tu complejidad y autenticidad." },
+            { text: "SOLIDEZ", img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400", msg: "Aunque sientas temblores internos, la base de quién eres es sólida y noble. Esos cimientos nunca se van a romper." },
+            { text: "COMPAÑERA", img: "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=400", msg: "No te pienses sola ni por un segundo, Daniela. La soledad es una ilusión de la mente, mi apoyo incondicional cruzará cualquier barrera." },
+            { text: "ETERNA", img: "https://images.unsplash.com/photo-1443926818681-717d074a57af?w=400", msg: "Mi admiración y respeto por ti no caducan. Estarán aquí en tus mejores momentos y, con más fuerza, en tus días de inseguridad." },
+            { text: "VICTORIOSA", img: "https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?w=400", msg: "Vas a ganar esta batalla contra tus propias dudas, Daniela. Y mientras lo logras, mira a tu alrededor: este universo entero te respalda." }
+        ];
+
+        initThree();
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x04010a, 0.022);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 38; 
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); 
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 48;
+            controls.minDistance = 8;
+            controls.enabled = false;
+
+            buildWarpTunnel();
+            build3DGalaxy();
+            build3DParticleHeart();
+            buildFloatingTextSprites();
+
+            animate();
+        }
+
+        // FASE 2: Túnel de partículas acelerado inicial
+        function buildWarpTunnel() {
+            const warpCount = 1200;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(warpCount * 3);
+            
+            for(let i = 0; i < warpCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 45;
+                positions[i+1] = (Math.random() - 0.5) * 45;
+                positions[i+2] = Math.random() * 60 - 30;
+            }
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            
+            const material = new THREE.PointsMaterial({
+                color: 0xff007f,
+                size: 0.15,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            
+            warpParticles = new THREE.Points(geometry, material);
+            scene.add(warpParticles);
+        }
+
+        // FASE 3: Reconstrucción de la Galaxia Estelar
+        function build3DGalaxy() {
+            const starsCount = 25000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(starsCount * 3);
+            const colors = new Float32Array(starsCount * 3);
+
+            const galaxyColors = [
+                new THREE.Color('#ff0066'), 
+                new THREE.Color('#ff85b2'), 
+                new THREE.Color('#7a00cc'), 
+                new THREE.Color('#ffffff')  
+            ];
+
+            const arms = 3; 
+
+            for (let i = 0; i < starsCount; i++) {
+                const i3 = i * 3;
+                const radius = Math.random() * 22;
+                const spinAngle = radius * 0.38;
+                const armAngle = ((i % arms) / arms) * Math.PI * 2;
+
+                const randomX = (Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.35) * radius;
+                const randomY = (Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.22) * radius;
+                const randomZ = (Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.35) * radius;
+
+                positions[i3]     = Math.cos(armAngle + spinAngle) * radius + randomX;
+                positions[i3 + 1] = randomY; 
+                positions[i3 + 2] = Math.sin(armAngle + spinAngle) * radius + randomZ;
+
+                const selectedColor = galaxyColors[Math.floor(Math.random() * galaxyColors.length)];
+                colors[i3]     = selectedColor.r;
+                colors[i3 + 1] = selectedColor.g;
+                colors[i3 + 2] = selectedColor.b;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.08,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0, 
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            galaxyParticles = new THREE.Points(geometry, material);
+            galaxyParticles.scale.set(0.01, 0.01, 0.01); 
+            galaxyParticles.visible = false;
+            scene.add(galaxyParticles);
+        }
+
+        // FASE 3: Núcleo del Corazón Lumínico
+        function build3DParticleHeart() {
+            const heartPointsCount = 3500;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(heartPointsCount * 3);
+            const colors = new Float32Array(heartPointsCount * 3);
+
+            for (let i = 0; i < heartPointsCount; i++) {
+                const i3 = i * 3;
+                
+                const t = Math.PI * Math.random();
+                const phi = Math.PI * 2 * Math.random();
+
+                const x = 16 * Math.pow(Math.sin(t), 3) * Math.sin(phi);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                const z = 16 * Math.pow(Math.sin(t), 3) * Math.cos(phi);
+
+                const scale = 0.14;
+                positions[i3]     = x * scale;
+                positions[i3 + 1] = y * scale * 1.1; 
+                positions[i3 + 2] = z * scale;
+
+                const pColor = new THREE.Color();
+                pColor.setHSL(0.94, 1.0, 0.55 + Math.random() * 0.25);
+                colors[i3]     = pColor.r;
+                colors[i3 + 1] = pColor.g;
+                colors[i3 + 2] = pColor.b;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.11,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            heartParticles = new THREE.Points(geometry, material);
+            heartParticles.scale.set(0.01, 0.01, 0.01); 
+            heartParticles.position.y = 0.2;
+            heartParticles.visible = false;
+            scene.add(heartParticles);
+        }
+
+        // FASE 4: Algoritmo de Lattice Multicapa para distribuir de forma óptima 50 Carteles Interactivos
+        function buildFloatingTextSprites() {
+            interactivePhrases.forEach((phrase, index) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 384;
+                canvas.height = 96;
+                const ctx = canvas.getContext('2d');
+                
+                ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.font = 'Bold 26px "Poppins", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                ctx.shadowColor = '#ff0066';
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(phrase.text, canvas.width / 2, canvas.height / 2);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ 
+                    map: texture, 
+                    transparent: true,
+                    opacity: 0
+                });
+
+                const sprite = new THREE.Sprite(spriteMaterial);
+                
+                // Distribución áurea esférica adaptada para 50 elementos (Previene solapamientos)
+                const total = interactivePhrases.length;
+                const phi = Math.acos(-1 + (2 * index) / total);
+                const theta = Math.sqrt(total * Math.PI) * phi;
+                
+                // Variación matemática del radio según índice para generar capas concéntricas (efecto profundidad)
+                const baseRadius = 12 + (index % 4) * 2.5; 
+
+                sprite.position.x = baseRadius * Math.sin(phi) * Math.cos(theta);
+                sprite.position.y = baseRadius * Math.sin(phi) * Math.sin(theta) * 0.75; 
+                sprite.position.z = baseRadius * Math.cos(phi);
+                
+                sprite.scale.set(4.2, 1.05, 1);
+                
+                sprite.userData = {
+                    isInteractive: true,
+                    title: phrase.text,
+                    imgUrl: phrase.img,
+                    message: phrase.msg
+                };
+
+                sprite.visible = false;
+                textSpritesGroup.push(sprite);
+                scene.add(sprite);
+            });
+        }
+
+        btnEntrance.addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            isWarping = true;
+
+            setTimeout(() => {
+                isWarping = false;
+                galaxyActive = true;
+                
+                galaxyParticles.visible = true;
+                heartParticles.visible = true;
+                textSpritesGroup.forEach(s => s.visible = true);
+                
+                controls.enabled = true;
+                interactionHint.classList.add('visible');
+            }, 2500); 
+        });
+
+        function executeRaycast(clientX, clientY) {
+            if (!galaxyActive || modalContainer.classList.contains('active')) return;
+
+            mouse.x = (clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children);
+
+            for (let i = 0; i < intersects.length; i++) {
+                const target = intersects[i].object;
+                if (target.userData && target.userData.isInteractive) {
+                    mTitle.innerText = target.userData.title;
+                    mText.innerText = target.userData.message;
+                    mImage.src = target.userData.imgUrl; 
+                    modalContainer.classList.add('active');
+                    break;
+                }
+            }
+        }
+
+        window.addEventListener('click', (e) => executeRaycast(e.clientX, e.clientY));
+        window.addEventListener('touchstart', (e) => {
+            if(e.touches.length === 1) {
+                executeRaycast(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        btnClose.addEventListener('click', () => {
+            modalContainer.classList.remove('active');
+        });
+
+        // BUCLE ANIMACIÓN: Efecto nacimiento "poco a poco" desde el centro cuántico
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (controls.enabled) controls.update();
+
+            if (isWarping) {
+                const positions = warpParticles.geometry.attributes.position.array;
+                for (let i = 2; i < positions.length; i += 3) {
+                    positions[i] += 0.95;
+                    if (positions[i] > 30) positions[i] = -30;
+                }
+                warpParticles.geometry.attributes.position.needsUpdate = true;
+                warpParticles.rotation.z += 0.014;
+            } else if (galaxyActive) {
+                if (warpParticles) {
+                    if (warpParticles.material.opacity > 0) {
+                        warpParticles.material.opacity -= 0.03;
+                    } else {
+                        scene.remove(warpParticles);
+                        warpParticles = null;
+                    }
+                }
+
+                // Interpolación amortiguada de escala (Crecimiento orgánico controlado)
+                if (galaxyScale < 1.0) {
+                    galaxyScale += (1.0 - galaxyScale) * 0.022; 
+                    galaxyParticles.scale.setScalar(galaxyScale);
+                    heartParticles.scale.setScalar(galaxyScale);
+                }
+
+                if (galaxyParticles.material.opacity < 1) {
+                    galaxyParticles.material.opacity += 0.015;
+                    heartParticles.material.opacity += 0.015;
+                    textSpritesGroup.forEach(sprite => sprite.material.opacity += 0.015);
+                }
+
+                galaxyParticles.rotation.y += 0.0007;
+                
+                const time = Date.now() * 0.0022;
+                const heartPulse = galaxyScale * (1.0 + Math.sin(time) * 0.04);
+                heartParticles.scale.set(heartPulse, heartPulse, heartPulse);
+                heartParticles.rotation.y += 0.0015;
+
+                // Micro-balanceo individual para simular flotación de ingravidez en las 50 palabras
+                textSpritesGroup.forEach((sprite, index) => {
+                    sprite.position.y += Math.sin(time + index) * 0.003;
+                });
+            } else {
+                if (warpParticles) warpParticles.rotation.z += 0.0006;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        });
+    </script>
+</body>
+</html>
